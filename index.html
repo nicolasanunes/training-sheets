@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Treino">
+<title>Meu treino</title>
+<style>
+:root{color-scheme:light dark;--fundo:#f1f5f9;--cartao:#fff;--texto:#172b4d;--topo:#172b4d;--borda:#cbd5e1}
+@media (prefers-color-scheme:dark){:root{--fundo:#0f1b30;--cartao:#1b2b47;--texto:#eef3fb;--topo:#a9c5ff;--borda:#42557a}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1100px;background:var(--fundo);color:var(--texto);font:16px/1.4 system-ui;
+  padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 24px)}
+nav{position:sticky;top:env(safe-area-inset-top);background:var(--fundo);display:flex;gap:6px;padding:10px 0;overflow-x:auto}
+button{font:inherit;font-weight:600;min-height:44px;min-width:48px;padding:8px 14px;border:2px solid var(--topo);border-radius:10px;background:none;color:var(--topo)}
+button[aria-pressed=true]{background:var(--topo);color:var(--fundo)}
+h1{font-size:1.5rem;margin:8px 0 0}h2{font-size:1.05rem;margin:0}h3{margin:22px 0 8px;font-size:1rem;border-bottom:3px solid var(--topo)}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px;align-items:start}
+#lista>h3,#lista>p{grid-column:1/-1}
+article{background:var(--cartao);border-radius:12px;padding:14px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+label{font-size:.85rem}
+input{display:block;width:100%;font:700 1.3rem system-ui;text-align:center;padding:7px;border:1px solid var(--borda);border-radius:8px;background:var(--fundo);color:var(--texto);opacity:1}
+input.texto{font:1rem system-ui;text-align:left}
+input.subir{background:#dc2626;color:#fff}
+input.baixar{background:#fde047;color:#111}
+#aviso{margin:6px 0;min-height:1.4em}
+</style>
+</head>
+<body>
+<nav id="abas"></nav>
+<p id="aviso" role="status"></p>
+<header id="topo"></header>
+<main id="lista"></main>
+<p><button id="conexao">Conectar planilha</button></p>
+<script>
+// Cópia da planilha, só para visualizar antes de conectar.
+let dados = {"resumo": [["TREINO A", "Peito, tríceps, ombro e panturrilha", ""], ["TREINO B", "Costas, bíceps, trapézio, ombro e abdômen", ""], ["TREINO C", "Quadríceps", ""], ["TREINO D", "Peito, tríceps, costas, bíceps, ombro e abdômen", ""], ["TREINO E", "Posterior de perna e panturrilha", ""]], "abas": [{"nome": "Treino A", "titulo": "TREINO A", "foco": "PEITO, TRÍCEPS, OMBRO E PANTURRILHA", "dicas": ["Estratégia: aquecimento 10 repetições, feeder 6 repetições, topset entre 6 e 9 repetições, backoff entre 6 e 9 repetições", "Legenda: Vermelho: aumentar carga na topset, Amarelo: diminuir carga na topset"], "itens": [{"g": "PEITO"}, {"n": 9, "v": ["Supino reto na barra livre", "", "4", "13,5", "27", "45", "6", "40,5", "7"]}, {"n": 10, "v": ["Crucifixo inclinado no crossover", "*utilizar banco inclinado", "3", "-", "18", "30", "9", "27", "7"]}, {"n": 11, "v": ["Peck deck", "", "3", "-", "51", "85", "7", "80,5", "7"]}, {"g": "TRÍCEPS"}, {"n": 14, "v": ["Tríceps pulley no crossover", "", "4", "25,5", "51", "85", "7", "76,5", "7"]}, {"n": 15, "v": ["Tríceps francês com halter", "", "3", "-", "15,6", "26", "9", "23,4", "7"]}, {"g": "OMBRO"}, {"n": 18, "v": ["Desenvolvimento máquina", "", "4", "9", "18", "30", "10", "27", "7"]}, {"n": 19, "v": ["Elevação lateral no crossover", "*utilizar barra triângulo *unilateral *2x topset", "4", "-", "9", "15", "12", "13,5", "10"]}, {"g": "PANTURRILHA"}, {"n": 22, "v": ["Panturilha na máquina de agachamento", "", "4", "4,5", "9", "15", "15", "13,5", "12"]}]}, {"nome": "Treino B", "titulo": "TREINO B", "foco": "COSTAS, LOMBAR, BÍCEPS, TRAPÉZIO, OMBRO E ABDÔMEN", "dicas": ["Estratégia: aquecimento 10 repetições, feeder 6 repetições, topset entre 6 e 9 repetições, backoff entre 6 e 9 repetições", "Legenda: Vermelho: aumentar carga na topset, Amarelo: diminuir carga na topset"], "itens": [{"g": "COSTAS"}, {"n": 9, "v": ["Puxada alta na barra", "", "4", "27", "54", "90", "", "81", ""]}, {"n": 10, "v": ["Remada cavalinho aberta com apoio no peito", "", "3", "-", "36", "60", "", "54", ""]}, {"n": 11, "v": ["Remada baixa unilateral no crossover", "*2x topset", "4", "-", "51", "85", "", "76", ""]}, {"g": "LOMBAR"}, {"n": 14, "v": ["Banco romano", "", "3", "-", "9", "15", "", "13,5", ""]}, {"g": "BÍCEPS"}, {"n": 17, "v": ["Rosca direta com rotação com halteres", "", "4", "5,4", "10,8", "18", "", "16,2", ""]}, {"n": 18, "v": ["Rosca direta na barra reta", "", "3", "-", "7,2", "12", "", "10,8", ""]}, {"g": "OMBRO"}, {"n": 21, "v": ["Crucifixo inverso no peck deck", "", "4", "12", "24", "40", "", "36", ""]}, {"g": "TRAPÉZIO"}, {"n": 24, "v": ["Encolhimento com halteres", "", "3", "-", "16,8", "28", "", "25,2", ""]}, {"g": "ABDÔMEN"}, {"n": 27, "v": ["Abdominal supra", "*30 repetições por série *peso apenas na topset", "4", "-", "-", "5", "30", "-", "-"]}, {"n": 28, "v": ["Prancha", "*1 minuto de contração *sem peso", "2", "-", "-", "-", "-", "-", "-"]}]}, {"nome": "Teino C", "titulo": "TREINO C", "foco": "QUADRÍCEPS", "dicas": ["Estratégia: aquecimento 10 repetições, feeder 6 repetições, topset entre 6 e 9 repetições, backoff entre 6 e 9 repetições", "Legenda: Vermelho: aumentar carga na topset, Amarelo: diminuir carga na topset"], "itens": [{"g": "QUADRÍCEPS"}]}, {"nome": "Treino D", "titulo": "TREINO D", "foco": "PEITO, TRÍCEPS, COSTAS, BÍCEPS, OMBRO E ABDÔMEN", "dicas": ["Estratégia: aquecimento 10 repetições, feeder 6 repetições, topset entre 6 e 9 repetições, backoff entre 6 e 9 repetições", "Legenda: Vermelho: aumentar carga na topset, Amarelo: diminuir carga na topset"], "itens": [{"g": "PEITO"}, {"g": "TRÍCEPS"}, {"g": "COSTAS"}, {"g": "BÍCEPS"}, {"g": "OMBRO"}, {"g": "ABDÔMEN"}]}, {"nome": "Treino E", "titulo": "TREINO E", "foco": "POSTERIOR DE PERNA E PANTURRILHA", "dicas": ["Estratégia: aquecimento 10 repetições, feeder 6 repetições, topset entre 6 e 9 repetições, backoff entre 6 e 9 repetições", "Legenda: Vermelho: aumentar carga na topset, Amarelo: diminuir carga na topset"], "itens": [{"g": "POSTERIOR DE PERNA"}, {"g": "PANTURRILHA"}]}]};
+let atual = -1, fila = Promise.resolve();
+const $ = id => document.getElementById(id);
+const conectado = () => Boolean(localStorage.getItem('url'));
+const aviso = t => $('aviso').textContent = t;
+function el(tag, texto, classe) {
+  const e = document.createElement(tag);
+  if (texto) e.textContent = texto;
+  if (classe) e.className = classe;
+  return e;
+}
+async function api(corpo) {
+  // Sem cabeçalho Content-Type, para evitar bloqueio de CORS.
+  const r = await fetch(localStorage.getItem('url'), { method: 'POST',
+    body: JSON.stringify({ ...corpo, senha: localStorage.getItem('senha') }) });
+  const j = await r.json();
+  if (j.erro) throw new Error(j.erro);
+  return j;
+}
+function botao(texto, i) {
+  const b = el('button', texto);
+  b.setAttribute('aria-pressed', i === atual);
+  b.onclick = () => { atual = i; desenhar(); scrollTo(0, 0); };
+  return b;
+}
+function cartao(aba, it) {
+  const c = el('article'), campos = {};
+  const calc = el('p'), par = () => c.appendChild(el('div', '', 'par'));
+  const limpo = x => /^(|FALSE|FALSO)$/.test(x) ? '-' : x;
+  const pintar = () => {
+    calc.textContent = `Aquecimento: ${limpo(it.v[3])} kg. Feeder: ${limpo(it.v[4])} kg. Backoff: ${limpo(it.v[7])} kg.`;
+    for (const col in campos) {
+      const i = campos[col], n = parseFloat(it.v[col]);
+      if (document.activeElement !== i) i.value = it.v[col];
+      if (col == 6 || col == 8) i.className = n >= 10 ? 'subir' : n <= 5 ? 'baixar' : '';
+    }
+  };
+  const campo = (pai, col, nome) => {
+    const l = el('label', nome), i = el('input');
+    i.disabled = !conectado();
+    if (col === 1) i.className = 'texto'; else i.inputMode = 'decimal';
+    i.onchange = () => salvar(aba, it, col, i.value, pintar);
+    l.append(i); pai.append(l); campos[col] = i;
+  };
+  c.append(el('h2', it.v[0]));
+  let p = par(); campo(p, 5, 'Topset (kg)'); campo(p, 6, 'Repetições topset');
+  p = par(); campo(p, 2, 'Séries'); campo(p, 8, 'Repetições backoff');
+  c.append(calc);
+  campo(c, 1, 'Anotações');
+  pintar();
+  return c;
+}
+function desenhar() {
+  $('abas').replaceChildren(botao('Semana', -1),
+    ...dados.abas.map((a, i) => botao(a.titulo.replace(/treino /i, ''), i)));
+  const aba = dados.abas[atual], lista = [];
+  $('topo').replaceChildren(el('h1', aba ? aba.titulo : 'Semana'));
+  if (!aba) {
+    dados.resumo.forEach(([dia, grupos, obs], i) => {
+      const c = el('article');
+      c.append(el('h2', dia), el('p', grupos), el('p', obs), botao('Abrir ' + dia.toLowerCase(), i));
+      lista.push(c);
+    });
+  } else {
+    $('topo').append(el('p', aba.foco));
+    const d = el('details');
+    d.append(el('summary', 'Estratégia e cores'), ...aba.dicas.map(t => el('p', t)));
+    $('topo').append(d);
+    aba.itens.forEach(it => lista.push(it.g ? el('h3', it.g) : cartao(aba, it)));
+    if (!aba.itens.some(it => it.v))
+      lista.push(el('p', 'Ainda não há exercícios neste treino. Preencha os nomes na planilha e reabra o app.'));
+  }
+  $('lista').replaceChildren(...lista);
+}
+function salvar(aba, it, col, valor, pintar) {
+  aviso('Salvando…');
+  fila = fila.then(async () => {
+    try {
+      const r = await api({ acao: 'salvar', aba: aba.nome, linha: it.n, col,
+        chave: it.v[0], antes: it.v[col], valor });
+      it.v = r.linha; pintar(); aviso('Salvo na planilha');
+    } catch (e) { aviso('Não salvou: ' + e.message); }
+  });
+}
+async function carregar() {
+  if (!conectado()) return aviso('Modo de visualização: conecte a planilha para editar.');
+  aviso('Carregando…');
+  try { dados = await api({ acao: 'ler' }); desenhar(); aviso(''); }
+  catch (e) { aviso('Não carregou: ' + e.message); }
+}
+$('conexao').onclick = () => {
+  const url = prompt('URL do Apps Script (termina em /exec)', localStorage.getItem('url') || '');
+  if (!url) return;
+  localStorage.setItem('url', url.trim());
+  localStorage.setItem('senha', (prompt('Senha') || '').trim());
+  desenhar(); carregar();
+};
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && document.activeElement.tagName !== 'INPUT') fila = fila.then(carregar);
+});
+desenhar(); carregar();
+</script>
+</body>
+</html>
